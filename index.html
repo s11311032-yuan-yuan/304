@@ -205,7 +205,7 @@ textarea{width:100%; min-height:90px; font:inherit; font-size:14px; background:v
     <section class="avatar-maker" aria-label="角色形象製作">
       <div class="avatar-maker-head"><b>角色形象製作</b><small>先畫好自己的樣子，再開始這一局</small></div>
       <div class="avatar-layout"><div class="avatar-preview" id="avatarPreview" aria-live="polite"></div><div class="avatar-controls" id="avatarControls"></div></div>
-      <p class="avatar-note">以手繪角色為核心｜可自由調整膚色、髮色、瞳色、挑染與陰影，並支援自訂色碼。</p>
+      <p class="avatar-note">以手繪角色為核心｜可自由調整膚色、原生髮色與瞳色。</p>
     </section>
     <p class="text mute">從出生到離世，大約四十個抉擇。難度分成簡單、普通、地獄三種，不只數值不同，連會遇到的事件都不一樣。出身是抽出來的。天賦會列出 10 種，分成白、綠、藍、紫、金、彩六種品質，由你選 3 種。可分配的點數依難度而定（簡單 26 點、普通 20 點、地獄 10 點），分配到智力、體質、魅力、家境，出生時每項最多 10 點，數值從 0 開始，出生後智力、體質、魅力沒有上限。心情固定從 5 開始，之後只由事件加減，最高 10。家境決定起始資金，之後的財富要靠自己賺，也可能欠債。出生的年代與地點都是隨機的，地點不同，家庭、學制與遇到的事也會不同。人生走到民國 115 年（2026 年）時，你會遇上當年的新聞。</p>
     <div id="roll"></div>
@@ -4368,7 +4368,6 @@ function colorizeAvatarArt(img, hair, eyes, skin, trim, shade, outline, skinShad
   c.moveTo(143,248);c.lineTo(201,248);c.lineTo(207,302);c.quadraticCurveTo(172,316,137,302);c.closePath();
  });
  // 髮梢／挑染、陰影及外框分區。
- tintRegion(trim,function(c){c.moveTo(65,70);c.quadraticCurveTo(165,5,270,76);c.lineTo(245,137);c.quadraticCurveTo(170,95,99,145);c.closePath();},.72,false);
  tintRegion(shade,function(c){c.moveTo(38,215);c.quadraticCurveTo(90,275,172,275);c.quadraticCurveTo(255,275,312,215);c.lineTo(310,295);c.lineTo(270,318);c.lineTo(75,318);c.closePath();},.62,false);
  tintRegion(outline,function(c){c.moveTo(34,285);c.bezierCurveTo(22,225,28,125,65,65);c.bezierCurveTo(91,18,144,8,178,13);c.bezierCurveTo(239,13,286,54,306,116);c.bezierCurveTo(326,180,320,248,310,292);c.lineTo(270,318);c.lineTo(75,318);c.closePath();},.78,true);
  // 虹膜小範圍填色，避開眼白與眼線。
@@ -4407,7 +4406,6 @@ var AVATAR_PALETTES={
  hairColor:{label:'原生髮色',colors:[['#171513','自然黑'],['#29221e','黑棕色'],['#3b2b23','深棕色'],['#654735','中棕色'],['#79563e','淺棕色'],['#aa8968','深金髮'],['#d0b58e','金髮'],['#754d40','紅褐色'],['#a65f36','自然赤褐髮'],['#aaa49a','自然灰髮'],['#ded8cb','自然白髮']]},
  eyeColor:{label:'瞳孔顏色',colors:[['#211b18','黑褐色'],['#30231d','深棕色'],['#493326','咖啡棕'],['#654a32','栗棕色'],['#80603c','琥珀棕'],['#9a7548','淺琥珀色'],['#5b6651','橄欖綠棕'],['#66766a','灰綠色'],['#596b7b','灰藍色'],['#485665','深灰藍'],['#77736c','灰色'],['#81766b','灰褐色']]},
  skinColor:{label:'膚色',colors:[['#f5dfcf','很白皙'],['#f0d4bf','白皙偏暖'],['#e9c6a9','自然白皙'],['#e2b995','自然米色'],['#d9aa82','暖杏色'],['#ce9a70','淺小麥色'],['#bd875f','自然小麥色'],['#ad7956','健康棕色'],['#98694d','焦糖棕色'],['#80563f','深棕色'],['#704832','深暖棕色']]},
- hairTrimColor:{label:'髮梢自然層次',colors:[['#171513','自然黑'],['#29221e','黑棕色'],['#3b2b23','深棕色'],['#654735','中棕色'],['#79563e','淺棕色'],['#aa8968','深金髮'],['#d0b58e','金髮'],['#754d40','紅褐色'],['#a65f36','自然赤褐髮'],['#aaa49a','自然灰髮']]},
  hairShadeColor:{label:'頭髮陰影',colors:[['#171513','黑髮陰影'],['#29221e','黑棕陰影'],['#3b2b23','深棕陰影'],['#514034','棕髮陰影']]},
  hairOutlineColor:{label:'頭髮外框',colors:[['#171513','自然黑'],['#29221e','黑棕色'],['#3b2b23','深棕色'],['#514034','棕色']]},
  skinShadeColor:{label:'膚色陰影',colors:[['#bd896b','暖膚色陰影'],['#ad795f','深膚色陰影'],['#c3947b','柔和粉棕陰影']]},
