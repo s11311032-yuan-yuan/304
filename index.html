@@ -3669,7 +3669,7 @@ function newsMilestone(born){
 
 /* ───────── 狀態 ───────── */
 var S=null, ROLL=null;
-var AVATAR={gender:'auto',hair:'long',expression:'calm',tone:'graphite',hairColor:'#3b2a20',eyeColor:'#59402d',skinColor:'#e6b995'};
+var AVATAR={gender:'auto',hair:'long',hairLength:'long',expression:'calm',tone:'graphite',hairColor:'#3b2a20',eyeColor:'#59402d',skinColor:'#e6b995'};
 /* 所有事件一輩子只出現一次。只有玩家「還沒決定」的感情大事，會隔幾年再問一次（數字是間隔年數，最多再問兩次） */
 var RETRY={marriage:3,kid:3,dateapp:4,matchmaker:4,meetparents:3,wu_meet:3,wu_train:2,wu_learn:2};
 var BASE=0;
@@ -4382,8 +4382,14 @@ function avatarImage(a,small,age){
  var girl=avatarPortraitIndex(a).gender==='女';
  var hair=a.hairColor||'#29221e', eyes=a.eyeColor||'#493326', skin=a.skinColor||'#e2b995';
  var ink=a.hairOutlineColor||'#211b18', shirt='#fbf7ed';
+ var girlLength=a.hairLength||'long';
+ var girlBackPath=girlLength==='above'
+  ? 'M150 22 C91 18 49 62 47 125 C45 164 50 185 48 210 C47 228 57 239 76 239 L224 239 C243 239 253 228 252 210 C250 185 255 164 253 125 C251 62 209 18 150 22Z'
+  : girlLength==='shoulder'
+   ? 'M150 22 C91 18 49 62 47 125 C45 164 50 201 42 239 C35 266 43 282 68 283 L232 283 C257 282 265 266 258 239 C250 201 255 164 253 125 C251 62 209 18 150 22Z'
+   : 'M150 22 C91 18 49 62 47 125 C45 164 50 201 39 245 C30 286 39 322 72 337 C91 346 111 329 125 307 L175 307 C190 329 210 346 229 337 C262 322 270 286 261 245 C250 201 255 164 253 125 C251 62 209 18 150 22Z';
  var backHair=girl
-  ? '<path d="M150 22 C91 18 49 62 47 125 C45 164 50 201 39 245 C30 286 39 322 72 337 C91 346 111 329 125 307 L175 307 C190 329 210 346 229 337 C262 322 270 286 261 245 C250 201 255 164 253 125 C251 62 209 18 150 22Z" fill="'+hair+'" stroke="'+ink+'" stroke-width="4.5" stroke-linejoin="round"/>'
+  ? '<path d="'+girlBackPath+'" fill="'+hair+'" stroke="'+ink+'" stroke-width="4.5" stroke-linejoin="round"/>'
   : '<path d="M150 24 C92 18 53 61 49 116 C45 159 57 191 48 228 L252 228 C243 190 256 158 251 116 C246 60 207 18 150 24Z" fill="'+hair+'" stroke="'+ink+'" stroke-width="4.5" stroke-linejoin="round"/>';
  var neck='<path d="M132 239 L132 278 Q150 289 168 278 L168 239Z" fill="'+skin+'" stroke="'+ink+'" stroke-width="4"/>';
  var arms='<g><rect x="78" y="319" width="20" height="48" fill="'+skin+'" stroke="'+ink+'" stroke-width="4"/><rect x="202" y="319" width="20" height="48" fill="'+skin+'" stroke="'+ink+'" stroke-width="4"/></g>';
@@ -4418,6 +4424,10 @@ function renderAvatarCreator(){
   if(f[0]==='hair'&&avatarPortraitIndex(AVATAR).gender==='男')opts=[['long','蓬鬆中短髮'],['shoulder','側分層次髮'],['short','俐落短髮']];
   return '<div class="avatar-field"><label for="avatar-'+f[0]+'">'+f[1]+'</label><select id="avatar-'+f[0]+'" data-avatar="'+f[0]+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(AVATAR[f[0]]===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
  }).join('');
+ if(avatarPortraitIndex(AVATAR).gender==='女'){
+  var lengths=[['long','過肩'],['shoulder','到肩'],['above','高於肩']];
+  controls+='<div class="avatar-field"><label for="avatar-hairLength">女生頭髮長度</label><select id="avatar-hairLength" data-avatar="hairLength">'+lengths.map(function(o){return '<option value="'+o[0]+'"'+((AVATAR.hairLength||'long')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
+ }
  Object.keys(AVATAR_PALETTES).forEach(function(key){
   var p=AVATAR_PALETTES[key];
   controls+='<div class="avatar-color-field"><span class="avatar-color-title">'+p.label+'</span><div class="avatar-swatch-grid">'+p.colors.map(function(c){
