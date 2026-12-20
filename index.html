@@ -4380,11 +4380,23 @@ function colorizeAvatarArt(img, hair, eyes, skin, trim, shade, outline, skinShad
 }
 function avatarImage(a,small,age){
  a=a||AVATAR;
- var portrait=avatarPortraitIndex(a);
- var label=(portrait.gender==='男'?'男生':'女生')+'彩色角色：'+({long:'長髮',shoulder:'及肩髮',short:'短髮'}[a.hair]||'長髮')+'、'+({calm:'平靜表情',smile:'微笑',frown:'皺眉'}[a.expression]||'平靜表情');
- var portraits=portrait.gender==='男'?AVATAR_MALE_PORTRAITS:AVATAR_PORTRAITS;
+ var girl=avatarPortraitIndex(a).gender==='女';
  var hair=a.hairColor||'#3b2a20', eyes=a.eyeColor||'#59402d', skin=a.skinColor||'#e6b995';
- return '<span class="avatar-stage"><img class="avatar-art'+(small?' avatar-art-small':'')+'" src="'+portraits[portrait.index]+'" alt="'+label+'" loading="eager" onload="colorizeAvatarArt(this,\''+hair+'\',\''+eyes+'\',\''+skin+'\',\''+(a.hairTrimColor||'#a87858')+'\',\''+(a.hairShadeColor||'#49352e')+'\',\''+(a.hairOutlineColor||'#211b18')+'\',\''+(a.skinShadeColor||'#bd8668')+'\',\''+(a.eyeOutlineColor||'#34251f')+'\')"></span>';
+ var ink=a.hairOutlineColor||'#211b18', shirt='#fbf7ed';
+ var backHair=girl
+  ? '<path d="M150 22 C91 18 49 62 47 125 C45 164 50 201 39 245 C30 286 39 322 72 337 C91 346 111 329 125 307 L175 307 C190 329 210 346 229 337 C262 322 270 286 261 245 C250 201 255 164 253 125 C251 62 209 18 150 22Z" fill="'+hair+'" stroke="'+ink+'" stroke-width="4.5" stroke-linejoin="round"/>'
+  : '<path d="M150 24 C92 18 53 61 49 116 C45 159 57 191 48 228 L252 228 C243 190 256 158 251 116 C246 60 207 18 150 24Z" fill="'+hair+'" stroke="'+ink+'" stroke-width="4.5" stroke-linejoin="round"/>';
+ var neck='<path d="M132 239 L132 278 Q150 289 168 278 L168 239Z" fill="'+skin+'" stroke="'+ink+'" stroke-width="4"/>';
+ var arms='<g><rect x="78" y="319" width="20" height="48" fill="'+skin+'" stroke="'+ink+'" stroke-width="4"/><rect x="202" y="319" width="20" height="48" fill="'+skin+'" stroke="'+ink+'" stroke-width="4"/></g>';
+ var outfit='<g><path d="M110 278 L125 284 L112 340 L76 354 L78 313 Q89 287 110 278Z M190 278 L175 284 L188 340 L224 354 L222 313 Q211 287 190 278Z" fill="'+shirt+'" stroke="'+ink+'" stroke-width="4.5" stroke-linejoin="round"/><rect x="110" y="270" width="80" height="100" fill="'+shirt+'" stroke="'+ink+'" stroke-width="4.5"/></g>';
+ var hands='<g><ellipse cx="88" cy="372" rx="12" ry="11" fill="'+skin+'" stroke="'+ink+'" stroke-width="4"/><ellipse cx="212" cy="372" rx="12" ry="11" fill="'+skin+'" stroke="'+ink+'" stroke-width="4"/></g>';
+ var ears='<ellipse cx="62" cy="163" rx="14" ry="20" fill="'+skin+'" stroke="'+ink+'" stroke-width="4"/><ellipse cx="238" cy="163" rx="14" ry="20" fill="'+skin+'" stroke="'+ink+'" stroke-width="4"/>';
+ var head='<path d="M150 79 C205 79 238 112 238 160 C238 211 204 240 150 242 C96 240 62 211 62 160 C62 112 95 79 150 79Z" fill="'+skin+'" stroke="'+ink+'" stroke-width="4.5" stroke-linejoin="round"/>';
+ var fringe=girl
+  ? '<path d="M55 157 C49 102 78 42 126 29 C151 22 178 28 198 42 C229 64 247 105 245 157 C230 145 218 122 207 96 C194 123 178 143 160 147 C143 151 130 137 119 111 C105 137 84 155 55 157Z" fill="'+hair+'" stroke="'+ink+'" stroke-width="4.5" stroke-linejoin="round"/>'
+  : '<path d="M63 150 C53 107 71 59 111 39 C137 25 163 31 181 42 C210 32 235 62 239 101 C242 121 238 141 232 154 C211 146 199 125 191 105 C175 130 157 143 139 141 C113 140 95 125 83 105 C79 126 72 141 63 150Z" fill="'+hair+'" stroke="'+ink+'" stroke-width="4.5" stroke-linejoin="round"/>';
+ var eyesSvg='<g><path d="M88 169 Q108 158 132 168 M168 168 Q192 158 212 169" fill="none" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/><path d="M88 168 Q109 160 132 168 Q128 190 110 191 Q94 190 88 168Z M168 168 Q190 160 212 168 Q207 190 190 191 Q174 190 168 168Z" fill="#fffaf3"/><path d="M98 168 Q110 164 123 169 Q121 187 110 188 Q100 187 98 168Z M177 169 Q190 164 202 168 Q200 187 190 188 Q179 187 177 169Z" fill="'+eyes+'"/></g>';
+ return '<span class="avatar-stage"><svg class="avatar-art'+(small?' avatar-art-small':'')+'" viewBox="0 0 300 395" role="img" aria-label="'+(girl?'女生':'男生')+'角色預覽" xmlns="http://www.w3.org/2000/svg">'+backHair+neck+arms+outfit+hands+ears+head+fringe+eyesSvg+'<path d="M146 207 Q150 210 154 207" fill="none" stroke="#9b7169" stroke-width="2.8" stroke-linecap="round"/><path d="M132 224 Q150 231 168 224" fill="none" stroke="#986a63" stroke-width="3.2" stroke-linecap="round"/></svg></span>';
 }
 var AVATAR_FIELDS=[
  ['gender','角色外觀',[['auto','跟隨抽籤性別'],['女','女生'],['男','男生']]],
