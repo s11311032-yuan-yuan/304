@@ -4419,7 +4419,8 @@ function bindAvatarColorization(root,a){
  });
 }
 function renderAvatarCreator(){
- var controls=AVATAR_FIELDS.map(function(f){
+ var controls='<div class="avatar-field"><label for="avatar-gender">性別</label><select id="avatar-gender" data-avatar="gender"><option value="auto"'+(AVATAR.gender==='auto'?' selected':'')+'>隨機</option><option value="男"'+(AVATAR.gender==='男'?' selected':'')+'>男生</option><option value="女"'+(AVATAR.gender==='女'?' selected':'')+'>女生</option></select></div>';
+ controls+=AVATAR_FIELDS.map(function(f){
   var opts=f[2];
   if(f[0]==='hair'&&avatarPortraitIndex(AVATAR).gender==='男')opts=[['long','蓬鬆中短髮'],['shoulder','側分層次髮'],['short','俐落短髮']];
   return '<div class="avatar-field"><label for="avatar-'+f[0]+'">'+f[1]+'</label><select id="avatar-'+f[0]+'" data-avatar="'+f[0]+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(AVATAR[f[0]]===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
