@@ -4384,7 +4384,7 @@ function avatarImage(a,small,age){
  var label=(portrait.gender==='男'?'男生':'女生')+'彩色角色：'+({long:'長髮',shoulder:'及肩髮',short:'短髮'}[a.hair]||'長髮')+'、'+({calm:'平靜表情',smile:'微笑',frown:'皺眉'}[a.expression]||'平靜表情');
  var portraits=portrait.gender==='男'?AVATAR_MALE_PORTRAITS:AVATAR_PORTRAITS;
  var hair=a.hairColor||'#3b2a20', eyes=a.eyeColor||'#59402d', skin=a.skinColor||'#e6b995';
- return '<span class="avatar-stage"><img class="avatar-art'+(small?' avatar-art-small':'')+'" src="'+portraits[portrait.index]+'" alt="'+label+'" loading="eager" onload="colorizeAvatarArt(this,\''+hair+'\',\''+eyes+'\',\''+skin+'\',\''+(a.hairTrimColor||'#a87858')+'\',\''+(a.hairShadeColor||'#49352e')+'\',\''+(a.hairOutlineColor||'#211b18')+'\',\''+(a.skinShadeColor||'#bd8668')+'\',\''+(a.eyeOutlineColor||'#34251f')+'\')""></span>';
+ return '<span class="avatar-stage"><img class="avatar-art'+(small?' avatar-art-small':'')+'" src="'+portraits[portrait.index]+'" alt="'+label+'" loading="eager" onload="colorizeAvatarArt(this,\''+hair+'\',\''+eyes+'\',\''+skin+'\',\''+(a.hairTrimColor||'#a87858')+'\',\''+(a.hairShadeColor||'#49352e')+'\',\''+(a.hairOutlineColor||'#211b18')+'\',\''+(a.skinShadeColor||'#bd8668')+'\',\''+(a.eyeOutlineColor||'#34251f')+'\')"></span>';
 }
 var AVATAR_FIELDS=[
  ['gender','角色外觀',[['auto','跟隨抽籤性別'],['女','女生'],['男','男生']]],
