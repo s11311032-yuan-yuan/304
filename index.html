@@ -4401,7 +4401,16 @@ var AVATAR_PALETTES={
  skinShadeColor:{label:'膚色陰影',colors:[['#bd8668','暖棕陰影'],['#a66d55','深暖棕'],['#b18b9b','粉紫陰影'],['#8f9d9a','冷灰陰影']]},
  eyeOutlineColor:{label:'眼睛細節',colors:[['#34251f','深棕'],['#211b18','黑色'],['#60435f','紫棕'],['#34516c','藍灰']]}
 };
-function bindAvatarColorization(root,a){\n if(!root)return;\n var imgs=root.querySelectorAll('img.avatar-art');\n imgs.forEach(function(img){\n  var paint=function(){if(img.dataset.colored==='1')return;try{colorizeAvatarArt(img,a.hairColor||'#3b2a20',a.eyeColor||'#59402d',a.skinColor||'#e6b995',a.hairTrimColor||'#a87858',a.hairShadeColor||'#49352e',a.hairOutlineColor||'#211b18',a.skinShadeColor||'#bd8668',a.eyeOutlineColor||'#34251f');}catch(err){console.error('角色上色失敗',err);}};\n  img.addEventListener('load',paint,{once:true});\n  if(img.complete&&img.naturalWidth)paint();\n });\n}\nfunction renderAvatarCreator(){
+function bindAvatarColorization(root,a){
+ if(!root)return;
+ var imgs=root.querySelectorAll('img.avatar-art');
+ imgs.forEach(function(img){
+  var paint=function(){if(img.dataset.colored==='1')return;try{colorizeAvatarArt(img,a.hairColor||'#3b2a20',a.eyeColor||'#59402d',a.skinColor||'#e6b995',a.hairTrimColor||'#a87858',a.hairShadeColor||'#49352e',a.hairOutlineColor||'#211b18',a.skinShadeColor||'#bd8668',a.eyeOutlineColor||'#34251f');}catch(err){console.error('角色上色失敗',err);}};
+  img.addEventListener('load',paint,{once:true});
+  if(img.complete&&img.naturalWidth)paint();
+ });
+}
+function renderAvatarCreator(){
  var controls=AVATAR_FIELDS.map(function(f){
   var opts=f[2];
   if(f[0]==='hair'&&avatarPortraitIndex(AVATAR).gender==='男')opts=[['long','蓬鬆中短髮'],['shoulder','側分層次髮'],['short','俐落短髮']];
@@ -4414,11 +4423,13 @@ function bindAvatarColorization(root,a){\n if(!root)return;\n var imgs=root.quer
   }).join('')+'</div><label class="avatar-custom-color">自訂'+p.label+' <input type="color" data-avatar="'+key+'" value="'+(AVATAR[key]||p.colors[0][0])+'"></label></div>';
  });
  $('#avatarControls').innerHTML=controls;
- $('#avatarPreview').innerHTML=avatarImage(AVATAR,false);\n bindAvatarColorization($('#avatarPreview'),AVATAR);
+ $('#avatarPreview').innerHTML=avatarImage(AVATAR,false);
+ bindAvatarColorization($('#avatarPreview'),AVATAR);
 }
 function renderGameAvatar(){
  var el=$('#gameAvatar'); if(!el||!S||!S.avatar)return;
- el.hidden=false; el.innerHTML=avatarImage(S.avatar,true)+'<span><b>'+esc(S.name)+'</b><br>'+(S.over?S.deathAge:S.age)+' 歲</span>';\n bindAvatarColorization(el,S.avatar);
+ el.hidden=false; el.innerHTML=avatarImage(S.avatar,true)+'<span><b>'+esc(S.name)+'</b><br>'+(S.over?S.deathAge:S.age)+' 歲</span>';
+ bindAvatarColorization(el,S.avatar);
 }
 $('#avatarControls').addEventListener('change',function(e){
  var k=e.target.getAttribute('data-avatar'); if(!k)return;
