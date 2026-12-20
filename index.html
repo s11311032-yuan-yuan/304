@@ -157,7 +157,7 @@ textarea{width:100%; min-height:90px; font:inherit; font-size:14px; background:v
 @media (prefers-reduced-motion: reduce){
   *{animation:none !important; transition:none !important}
 }
-/* ───────── 角色形象製作：鉛筆素描風 ───────── */
+/* ───────── 角色形象製作：分區調色 ───────── */
 .avatar-maker{border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:14px;display:grid;gap:12px}
 .avatar-maker-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .avatar-maker-head b{font-family:var(--serif);font-size:21px}
@@ -205,7 +205,7 @@ textarea{width:100%; min-height:90px; font:inherit; font-size:14px; background:v
     <section class="avatar-maker" aria-label="角色形象製作">
       <div class="avatar-maker-head"><b>角色形象製作</b><small>先畫好自己的樣子，再開始這一局</small></div>
       <div class="avatar-layout"><div class="avatar-preview" id="avatarPreview" aria-live="polite"></div><div class="avatar-controls" id="avatarControls"></div></div>
-      <p class="avatar-note">男女角色保留原本造型｜可自由選擇自然黑、棕色等髮色、眼睛顏色與不同深淺的膚色，開始遊戲後也會沿用設定。</p>
+      <p class="avatar-note">保留原本男女角色造型｜髮色可分別調整底色、挑染、陰影與外框，膚色和眼睛也有獨立細節色。</p>
     </section>
     <p class="text mute">從出生到離世，大約四十個抉擇。難度分成簡單、普通、地獄三種，不只數值不同，連會遇到的事件都不一樣。出身是抽出來的。天賦會列出 10 種，分成白、綠、藍、紫、金、彩六種品質，由你選 3 種。可分配的點數依難度而定（簡單 26 點、普通 20 點、地獄 10 點），分配到智力、體質、魅力、家境，出生時每項最多 10 點，數值從 0 開始，出生後智力、體質、魅力沒有上限。心情固定從 5 開始，之後只由事件加減，最高 10。家境決定起始資金，之後的財富要靠自己賺，也可能欠債。出生的年代與地點都是隨機的，地點不同，家庭、學制與遇到的事也會不同。人生走到民國 115 年（2026 年）時，你會遇上當年的新聞。</p>
     <div id="roll"></div>
@@ -4321,7 +4321,7 @@ function avatarPortraitIndex(a){
  var expression={calm:0,smile:1,frown:2}[a.expression]||0;
  return {gender:gender,index:hair*3+expression};
 }
-function colorizeAvatarArt(img, hair, eyes, skin){
+function colorizeAvatarArt(img, hair, eyes, skin, trim, shade, outline, skinShade, eyeOutline){
  if(!img||img.dataset.colored==='1')return;
  var w=img.naturalWidth||345,h=img.naturalHeight||387,cv=document.createElement('canvas');cv.width=w;cv.height=h;
  var ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);
@@ -4343,6 +4343,19 @@ function colorizeAvatarArt(img, hair, eyes, skin){
   }
   ctx.putImageData(im,0,0);
  }
+ // 分區色彩遮罩：保留原圖線條與明暗。
+ function tintRegion(color,draw,opacity,darkOnly){
+  if(!color)return;
+  var mask=makeMask(draw),im=ctx.getImageData(0,0,w,h),d=im.data;
+  var rgb=[parseInt(color.slice(1,3),16),parseInt(color.slice(3,5),16),parseInt(color.slice(5,7),16)];
+  for(var i=0;i<d.length;i+=4){
+   var a=(mask[i+3]/255)*(opacity||.55);if(!a||d[i+3]===0)continue;
+   var lum=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255;
+   if(darkOnly&&lum>.38)continue;
+   for(var c=0;c<3;c++)d[i+c]=Math.round(d[i+c]*(1-a)+rgb[c]*a);
+  }
+  ctx.putImageData(im,0,0);
+ }
  // 頭髮外輪廓，扣除臉與頸部，衣服不會被染色。
  fillRegion(hair,function(c){
   c.moveTo(34,285);c.bezierCurveTo(22,225,28,125,65,65);c.bezierCurveTo(91,18,144,8,178,13);c.bezierCurveTo(239,13,286,54,306,116);c.bezierCurveTo(326,180,320,248,310,292);c.lineTo(270,318);c.lineTo(75,318);c.closePath();
@@ -4354,8 +4367,14 @@ function colorizeAvatarArt(img, hair, eyes, skin){
   c.moveTo(103,126);c.quadraticCurveTo(124,83,171,82);c.quadraticCurveTo(222,83,241,127);c.lineTo(236,202);c.quadraticCurveTo(226,248,190,266);c.quadraticCurveTo(170,274,149,263);c.quadraticCurveTo(112,243,105,202);c.closePath();
   c.moveTo(143,248);c.lineTo(201,248);c.lineTo(207,302);c.quadraticCurveTo(172,316,137,302);c.closePath();
  });
+ // 髮梢／挑染、陰影及外框分區。
+ tintRegion(trim,function(c){c.moveTo(65,70);c.quadraticCurveTo(165,5,270,76);c.lineTo(245,137);c.quadraticCurveTo(170,95,99,145);c.closePath();},.72,false);
+ tintRegion(shade,function(c){c.moveTo(38,215);c.quadraticCurveTo(90,275,172,275);c.quadraticCurveTo(255,275,312,215);c.lineTo(310,295);c.lineTo(270,318);c.lineTo(75,318);c.closePath();},.62,false);
+ tintRegion(outline,function(c){c.moveTo(34,285);c.bezierCurveTo(22,225,28,125,65,65);c.bezierCurveTo(91,18,144,8,178,13);c.bezierCurveTo(239,13,286,54,306,116);c.bezierCurveTo(326,180,320,248,310,292);c.lineTo(270,318);c.lineTo(75,318);c.closePath();},.78,true);
  // 虹膜小範圍填色，避開眼白與眼線。
  fillRegion(eyes,function(c){c.ellipse(132,164,10,7,0,0,Math.PI*2);c.ellipse(213,164,10,7,0,0,Math.PI*2);});
+ tintRegion(skinShade,function(c){c.moveTo(108,194);c.quadraticCurveTo(170,235,237,192);c.quadraticCurveTo(226,249,190,266);c.quadraticCurveTo(170,274,149,263);c.quadraticCurveTo(112,243,108,194);c.closePath();},.45,false);
+ tintRegion(eyeOutline,function(c){c.ellipse(132,164,13,10,0,0,Math.PI*2);c.ellipse(213,164,13,10,0,0,Math.PI*2);},.55,true);
  var out=document.createElement('img');out.className=img.className;out.alt=img.alt;out.src=cv.toDataURL('image/png');out.loading='eager';
  img.replaceWith(out);out.dataset.colored='1';
 }
@@ -4365,7 +4384,7 @@ function avatarImage(a,small,age){
  var label=(portrait.gender==='男'?'男生':'女生')+'彩色角色：'+({long:'長髮',shoulder:'及肩髮',short:'短髮'}[a.hair]||'長髮')+'、'+({calm:'平靜表情',smile:'微笑',frown:'皺眉'}[a.expression]||'平靜表情');
  var portraits=portrait.gender==='男'?AVATAR_MALE_PORTRAITS:AVATAR_PORTRAITS;
  var hair=a.hairColor||'#3b2a20', eyes=a.eyeColor||'#59402d', skin=a.skinColor||'#e6b995';
- return '<span class="avatar-stage"><img class="avatar-art'+(small?' avatar-art-small':'')+'" src="'+portraits[portrait.index]+'" alt="'+label+'" loading="eager" onload="colorizeAvatarArt(this,\''+hair+'\',\''+eyes+'\',\''+skin+'\')"></span>';
+ return '<span class="avatar-stage"><img class="avatar-art'+(small?' avatar-art-small':'')+'" src="'+portraits[portrait.index]+'" alt="'+label+'" loading="eager" onload="colorizeAvatarArt(this,\''+hair+'\',\''+eyes+'\',\''+skin+'\',\''+(a.hairTrimColor||'#a87858')+'\',\''+(a.hairShadeColor||'#49352e')+'\',\''+(a.hairOutlineColor||'#211b18')+'\',\''+(a.skinShadeColor||'#bd8668')+'\',\''+(a.eyeOutlineColor||'#34251f')+'\')""></span>';
 }
 var AVATAR_FIELDS=[
  ['gender','角色外觀',[['auto','跟隨抽籤性別'],['女','女生'],['男','男生']]],
@@ -4375,7 +4394,12 @@ var AVATAR_FIELDS=[
 var AVATAR_PALETTES={
  hairColor:{label:'髮色',colors:[['#211b18','自然黑'],['#3b2a20','深棕色'],['#65432f','棕色'],['#9a704b','淺棕色'],['#c3a06a','深金色'],['#713f32','栗子紅棕'],['#a8383b','酒紅色'],['#486b99','霧藍色'],['#4a7a62','森林綠'],['#82659e','薰衣草紫']]},
  eyeColor:{label:'瞳孔顏色',colors:[['#30231d','深棕色'],['#59402d','棕色'],['#8a633d','琥珀色'],['#647b68','灰綠色'],['#607d99','灰藍色'],['#77716a','灰色'],['#82659e','紫色'],['#a34b64','玫瑰色'],['#c49a45','金色'],['#263d5c','深海藍']]},
- skinColor:{label:'膚色',colors:[['#fce7da','白皙'],['#f2d0b8','自然白皙'],['#e6b995','暖米色'],['#d49a70','健康小麥色'],['#b97850','深小麥色'],['#8f5d43','深膚色'],['#663e26','深棕色'],['#e8dce8','冷粉調'],['#cbe0d8','冷綠調'],['#d6d6d6','灰調']]}
+ skinColor:{label:'膚色底色',colors:[['#fce7da','白皙'],['#f2d0b8','自然白皙'],['#e6b995','暖米色'],['#d49a70','健康小麥色'],['#b97850','深小麥色'],['#8f5d43','深膚色'],['#663e26','深棕色'],['#e8dce8','冷粉調'],['#cbe0d8','冷綠調'],['#d6d6d6','灰調']]},
+ hairTrimColor:{label:'髮梢／挑染',colors:[['#d6b68a','奶茶金'],['#b87955','焦糖棕'],['#e5a0a8','粉色'],['#8eb5d2','淺藍'],['#a6c59a','薄荷綠'],['#b49acb','淡紫'],['#f0d77b','亮金'],['#e7e1d6','銀白']]},
+ hairShadeColor:{label:'頭髮陰影',colors:[['#211b18','黑褐'],['#49352e','深咖啡'],['#65432f','栗棕'],['#59445f','暗紫'],['#344c66','暗藍'],['#345247','暗綠'],['#7b4548','暗紅']]},
+ hairOutlineColor:{label:'頭髮外框',colors:[['#211b18','墨黑'],['#382a25','深棕'],['#49334b','深紫'],['#263e55','深藍'],['#315044','深綠'],['#6b3438','酒紅']]},
+ skinShadeColor:{label:'膚色陰影',colors:[['#bd8668','暖棕陰影'],['#a66d55','深暖棕'],['#b18b9b','粉紫陰影'],['#8f9d9a','冷灰陰影']]},
+ eyeOutlineColor:{label:'眼睛細節',colors:[['#34251f','深棕'],['#211b18','黑色'],['#60435f','紫棕'],['#34516c','藍灰']]}
 };
 function renderAvatarCreator(){
  var controls=AVATAR_FIELDS.map(function(f){
