@@ -169,6 +169,14 @@ textarea{width:100%; min-height:90px; font:inherit; font-size:14px; background:v
 .avatar-field{display:grid;gap:3px}
 .avatar-field label{font-size:12px;letter-spacing:.04em}
 .avatar-field select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:7px 8px;width:100%}
+.avatar-color-field{display:grid;gap:7px;border-top:1px solid var(--line);padding-top:8px}
+.avatar-color-title{font-size:12px;letter-spacing:.04em}
+.avatar-swatch-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.avatar-swatch{appearance:none;display:block;width:100%;aspect-ratio:1;border:2px solid var(--line);border-radius:7px;cursor:pointer;min-width:0}
+.avatar-swatch[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--card)}
+.avatar-custom-color{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.avatar-custom-color input{width:34px;height:28px;padding:0;border:1px solid var(--line);border-radius:5px;background:transparent;cursor:pointer}
+@media(max-width:480px){.avatar-swatch-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.avatar-color-field{grid-column:1/-1}}
 .avatar-note{font-size:12px;color:var(--mute);line-height:1.5}
 .avatar-ingame{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;margin-top:4px}
 .avatar-ingame .avatar-stage{width:66px;height:78px;flex:none;overflow:hidden}.avatar-ingame .avatar-art{width:100%;height:100%;object-fit:contain}
@@ -4362,13 +4370,25 @@ function avatarImage(a,small,age){
 var AVATAR_FIELDS=[
  ['gender','角色外觀',[['auto','跟隨抽籤性別'],['女','女生'],['男','男生']]],
  ['hair','髮型',[['long','長直髮'],['shoulder','及肩髮'],['short','俐落短髮']]],
- ['expression','表情',[['calm','平靜表情'],['smile','淡淡微笑'],['frown','微皺眉']]],
- ['hairColor','頭髮顏色',[['#211b18','自然黑'],['#3b2a20','深棕色'],['#65432f','棕色'],['#9a704b','淺棕色'],['#c3a06a','深金色'],['#713f32','栗子紅棕']]],
- ['eyeColor','眼睛顏色',[['#30231d','深棕色'],['#59402d','棕色'],['#8a633d','琥珀色'],['#647b68','灰綠色'],['#607d99','灰藍色'],['#77716a','灰色']]],
- ['skinColor','皮膚顏色',[['#f2d2b8','白皙'],['#e6b995','自然白皙'],['#d49a70','健康小麥色'],['#b97850','深小麥色'],['#8f5d43','深膚色']]]
+ ['expression','表情',[['calm','平靜表情'],['smile','淡淡微笑'],['frown','微皺眉']]]
 ];
+var AVATAR_PALETTES={
+ hairColor:{label:'髮色',colors:[['#211b18','自然黑'],['#3b2a20','深棕色'],['#65432f','棕色'],['#9a704b','淺棕色'],['#c3a06a','深金色'],['#713f32','栗子紅棕'],['#a8383b','酒紅色'],['#486b99','霧藍色'],['#4a7a62','森林綠'],['#82659e','薰衣草紫']]},
+ eyeColor:{label:'瞳孔顏色',colors:[['#30231d','深棕色'],['#59402d','棕色'],['#8a633d','琥珀色'],['#647b68','灰綠色'],['#607d99','灰藍色'],['#77716a','灰色'],['#82659e','紫色'],['#a34b64','玫瑰色'],['#c49a45','金色'],['#263d5c','深海藍']]},
+ skinColor:{label:'膚色',colors:[['#fce7da','白皙'],['#f2d0b8','自然白皙'],['#e6b995','暖米色'],['#d49a70','健康小麥色'],['#b97850','深小麥色'],['#8f5d43','深膚色'],['#663e26','深棕色'],['#e8dce8','冷粉調'],['#cbe0d8','冷綠調'],['#d6d6d6','灰調']]}
+};
 function renderAvatarCreator(){
- var controls=AVATAR_FIELDS.map(function(f){var opts=f[2]; if(f[0]==='hair'&&avatarPortraitIndex(AVATAR).gender==='男')opts=[['long','蓬鬆中短髮'],['shoulder','側分層次髮'],['short','俐落短髮']]; return '<div class="avatar-field"><label for="avatar-'+f[0]+'">'+f[1]+'</label><select id="avatar-'+f[0]+'" data-avatar="'+f[0]+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(AVATAR[f[0]]===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';}).join('');
+ var controls=AVATAR_FIELDS.map(function(f){
+  var opts=f[2];
+  if(f[0]==='hair'&&avatarPortraitIndex(AVATAR).gender==='男')opts=[['long','蓬鬆中短髮'],['shoulder','側分層次髮'],['short','俐落短髮']];
+  return '<div class="avatar-field"><label for="avatar-'+f[0]+'">'+f[1]+'</label><select id="avatar-'+f[0]+'" data-avatar="'+f[0]+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(AVATAR[f[0]]===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
+ }).join('');
+ Object.keys(AVATAR_PALETTES).forEach(function(key){
+  var p=AVATAR_PALETTES[key];
+  controls+='<div class="avatar-color-field"><span class="avatar-color-title">'+p.label+'</span><div class="avatar-swatch-grid">'+p.colors.map(function(c){
+   return '<button type="button" class="avatar-swatch" data-avatar-color="'+key+'" data-color="'+c[0]+'" title="'+c[1]+'" aria-label="'+p.label+'：'+c[1]+'" aria-pressed="'+(AVATAR[key]===c[0]?'true':'false')+'" style="background-color:'+c[0]+'"></button>';
+  }).join('')+'</div><label class="avatar-custom-color">自訂'+p.label+' <input type="color" data-avatar="'+key+'" value="'+(AVATAR[key]||p.colors[0][0])+'"></label></div>';
+ });
  $('#avatarControls').innerHTML=controls;
  $('#avatarPreview').innerHTML=avatarImage(AVATAR,false);
 }
@@ -4378,7 +4398,15 @@ function renderGameAvatar(){
 }
 $('#avatarControls').addEventListener('change',function(e){
  var k=e.target.getAttribute('data-avatar'); if(!k)return;
- AVATAR[k]=e.target.value; if(k==='gender'&&ROLL){ROLL.gender=AVATAR.gender==='auto'?pick(['男','女']):AVATAR.gender; var genderDd=$('#roll').querySelectorAll('dd')[1]; if(genderDd)genderDd.textContent=ROLL.gender;} renderAvatarCreator();
+ AVATAR[k]=e.target.value;
+ if(k==='gender'&&ROLL){ROLL.gender=AVATAR.gender==='auto'?pick(['男','女']):AVATAR.gender; var genderDd=$('#roll').querySelectorAll('dd')[1]; if(genderDd)genderDd.textContent=ROLL.gender;}
+ renderAvatarCreator();
+});
+$('#avatarControls').addEventListener('click',function(e){
+ var btn=e.target.closest('[data-avatar-color]'); if(!btn)return;
+ var k=btn.getAttribute('data-avatar-color'); var color=btn.getAttribute('data-color');
+ if(!AVATAR_PALETTES[k]||!color)return;
+ AVATAR[k]=color; renderAvatarCreator();
 });
 
 function startFromUI(){
